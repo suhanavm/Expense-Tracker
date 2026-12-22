@@ -1,0 +1,2 @@
+-- Local seed data intentionally empty.
+-- Add local-only test data here when needed. Never commit real user data.
