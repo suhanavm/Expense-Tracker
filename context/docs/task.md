@@ -1,6 +1,6 @@
 # Current Tasks
 
-Current phase: Phase 1, Foundation
+Current phase: Phase 2, Core Features
 Phase details and rules: context/PROMPT.md
 
 ## To Do
@@ -11,37 +11,50 @@ Phase details and rules: context/PROMPT.md
 
 ## Done
 - [x] Project overview and context files drafted
-- [x] Create the Supabase project structure and set up local development with the Supabase CLI
-- [x] Create the React and Vite project with TypeScript, Tailwind, and React Router
-- [x] Create the folder structure: pages, components, hooks, lib, schemas
-- [x] Add .env.example with the required Supabase variables
-- [x] Write the migration for profiles, categories, transactions, and budgets
-- [x] Add RLS policies to every table
-- [x] Set up the Supabase client in one file in the lib folder
-- [x] Test with two users to confirm data isolation
+- [x] Phase 1: Foundation (Supabase setup, schema, RLS, client, isolation test)
+- [x] Build signup, login, logout, and protected routes with Supabase Auth
+- [x] Create a profile row for each new user
+- [x] Build categories management: add, edit, delete, with a color
+- [x] Build transactions: add, edit, delete, and a list sorted by date
+- [x] Add filters (date range, category, type) and search by note
+- [x] Wire all data access through TanStack Query hooks
+- [x] Add loading, error, and empty states, with skeleton loaders on lists
+- [x] Validate every form with Zod and show clear error messages
 
 ## Blocked / Questions
-- Docker Desktop is not installed on this machine, so `supabase start` could not be
-  run here. The migration and two-user isolation test were verified against a
-  temporary local PostgreSQL 19 instance with Supabase's `auth.uid()` and the
-  `anon` / `authenticated` roles simulated. Please run `npx supabase start` and
-  the isolation test command in the README on your machine to confirm through
-  the real Supabase local stack and PostgREST.
-- The general data rule says every table has `user_id`, but DATABASE.md defines
-  `profiles.id` as the auth user id with no `user_id` column. The migration
-  follows DATABASE.md and uses `id = auth.uid()` for profile policies. Confirm
-  if you want a separate `user_id` column instead.
-- The migration adds composite category/user foreign keys so a user cannot link
-  another user's category to their own transaction or budget. This is stricter
-  than the high-level data model; confirm it is acceptable.
-- Profile auto-creation on signup (trigger) was left for Phase 2, where the task
-  "Create a profile row for each new user" is listed.
+- This environment has no hosted Supabase project credentials configured, so
+  the app could not be run end to end against a live hosted project here. The
+  migrations (including the signup profile trigger) and two-user RLS isolation
+  test pass against a temporary local PostgreSQL 19 instance with Supabase's
+  `auth.uid()` and the `anon` / `authenticated` roles simulated, and the
+  production build passes. To run against your hosted project, link it with
+  `npx supabase link --project-ref <ref>`, push migrations with
+  `npx supabase db push`, add `.env`, and run `npm run db:test:rls` (or the SQL
+  Editor) and test the UI flow.
 - The repository root detected by git is `C:\Users\LENOVO`, not this project
   folder, and files show as staged in that parent repo. No commit was made and
   no secrets are present. Consider initializing a dedicated git repo in the
   project folder.
+- Supabase Auth email confirmations and password rules still need to be
+  enabled in the hosted Supabase Auth settings before release; the Register
+  form handles both session and "check your email" results.
+- `profiles` uses `id = auth.uid()` as its owner column (per DATABASE.md) rather
+  than a separate `user_id`. The profile row is created by an
+  `auth.users` trigger from the signup name metadata, with an email-prefix
+  fallback.
+- Category deletion makes linked transactions uncategorised (database
+  `on delete set null`) and removes its budgets; the UI confirms this before
+  deleting.
 
 ## Changelog
+- Documentation cleanup: aligned docs, prompts, test instructions, and package
+  scripts with the hosted Supabase project workflow via the Supabase CLI.
+- Phase 2 complete: added TanStack Query and Zod, Supabase Auth signup/login/
+  logout with protected and public-only routes, session-expired handling,
+  profile trigger migration, categories CRUD with colors, transactions CRUD
+  with integer-cent money parsing and formatting, date/category/type filters
+  plus note search, and loading/skeleton/empty/error states across lists and
+  forms.
 - Phase 1 complete: scaffolded React + Vite + TypeScript + Tailwind v4 + React
   Router app with pages/components/hooks/lib/schemas, added Supabase CLI project
   config, `.env.example` with `VITE_SUPABASE_URL` and

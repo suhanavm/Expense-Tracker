@@ -39,5 +39,5 @@ A web app to record income and expenses, set monthly budgets, and see where mone
 Then open DATABASE.md, SECURITY.md, or DEPLOYMENT.md only when the task needs them. Work only on items listed in TASK.md.
 
 ## Current Status
-Phase 1 (Foundation) is complete. See context/docs/TASK.md and ask for
-confirmation before starting Phase 2.
+Phase 2 (Core Features) is complete. See context/docs/TASK.md and ask for
+confirmation before starting Phase 3.

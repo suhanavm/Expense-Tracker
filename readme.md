@@ -27,29 +27,53 @@ A web app to record income and expenses, set monthly budgets, and see where mone
 - context/docs/DEPLOYMENT.md: environments, setup, and release steps
 
 ## Getting Started
-1. Install Docker Desktop (required by the Supabase CLI local stack) and run
-   `npm install`.
-2. Start local Supabase with `npm run db:start`. This applies the migrations in
-   `supabase/migrations/`.
-3. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and
-   `VITE_SUPABASE_ANON_KEY` from `npx supabase status` (local) or your hosted
-   Supabase project's API settings (anon/public key only).
-4. Start the app with `npm run dev`.
+Development connects to a hosted Supabase project through the Supabase CLI.
 
-To apply migrations to a hosted project, link it with `npx supabase link` and
-run `npx supabase db push`.
+1. Run `npm install`.
+2. Create or open a hosted Supabase project (use a separate development project
+   if you want to keep production data separate).
+3. Link the project with the Supabase CLI:
+
+   ```powershell
+   npx supabase login
+   npx supabase link --project-ref <your-project-ref>
+   ```
+
+4. Push the migrations in `supabase/migrations/` to the linked project:
+
+   ```powershell
+   npm run db:push
+   ```
+
+5. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and
+   `VITE_SUPABASE_ANON_KEY` from your Supabase project's API settings
+   (anon/public key only).
+6. Start the app with `npm run dev`.
 
 ## Two-User RLS Test
-With local Supabase running, pipe `supabase/tests/rls_isolation.sql` into psql
-inside the database container:
+With the hosted Supabase project linked and migrations pushed, run the test
+script against it:
 
 ```powershell
-Get-Content supabase/tests/rls_isolation.sql | docker exec -i supabase_db_Expense-Tracker psql -U postgres -d postgres -v ON_ERROR_STOP=1
+npm run db:test:rls
 ```
+
+You can also paste `supabase/tests/rls_isolation.sql` into the Supabase
+Dashboard SQL Editor and run it. The CLI command passes `--yes` to confirm
+running against the linked remote database.
 
 The script runs in a transaction, asserts that two authenticated users cannot
 read or modify each other's rows, checks anonymous access is denied, checks
 schema constraints, then rolls back all test data.
 
+## App Routes
+- `/register` and `/login`: Supabase Auth forms validated with Zod
+- `/transactions`: add/edit/delete transactions, filter by date/category/type,
+  search notes, sorted newest date first
+- `/categories`: add/edit/delete categories with color and type
+
+Amounts are entered in normal currency format and converted to integer cents
+before saving. Display formatting goes through `src/lib/money.ts`.
+
 ## Status
-Phase 1 (Foundation) complete. See context/docs/TASK.md for the current phase.
+Phase 2 (Core Features) complete. See context/docs/TASK.md for the current phase.

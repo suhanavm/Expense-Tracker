@@ -12,6 +12,10 @@ All tables live in Supabase Postgres. Every table has a user_id linked to the si
 | currency | text | Preferred currency code, default INR |
 | created_at | timestamp | Set automatically |
 
+A trigger on `auth.users` creates one profile row per new user using the signup
+`name` metadata, falling back to the email prefix. Existing users without a
+profile are backfilled by the same migration.
+
 ### categories
 | Field | Type | Notes |
 |---|---|---|
@@ -68,6 +72,10 @@ A database function returns, for a given month:
 
 ## Testing
 - `supabase/tests/rls_isolation.sql` verifies two-user isolation, anonymous
-  denial, constraints, and cascades inside a rolled-back transaction.
+  denial, signup profile trigger, constraints, and cascades inside a
+  rolled-back transaction.
+- Run it against the linked hosted project with `npm run db:test:rls` (or
+  `npx supabase db query --remote --yes -f supabase/tests/rls_isolation.sql`),
+  or paste it into the Supabase Dashboard SQL Editor.
 - `transactions` and `budgets` use composite `(category_id, user_id)` foreign
   keys so categories cannot be linked across users.

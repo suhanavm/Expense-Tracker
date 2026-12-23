@@ -1,6 +1,7 @@
 -- Two-user RLS isolation and constraint tests.
--- Run against a local Supabase database:
---   Get-Content supabase/tests/rls_isolation.sql | docker exec -i supabase_db_Expense-Tracker psql -U postgres -d postgres -v ON_ERROR_STOP=1
+-- Run against the linked hosted Supabase project:
+--   npx supabase db query --remote --yes -f supabase/tests/rls_isolation.sql
+-- (or `npm run db:test:rls`), or paste this file into the Supabase SQL Editor.
 -- Everything runs in one transaction and is rolled back at the end.
 -- Any failed assertion raises an error and aborts the script.
 
@@ -10,17 +11,40 @@ begin;
 -- user A: 00000000-0000-4000-8000-0000000000a1
 -- user B: 00000000-0000-4000-8000-0000000000b2
 
-insert into auth.users (id, email, aud, role, created_at, updated_at)
+insert into auth.users (id, email, aud, role, raw_user_meta_data, created_at, updated_at)
 values
-  ('00000000-0000-4000-8000-0000000000a1', 'rls-user-a@example.test', 'authenticated', 'authenticated', now(), now()),
-  ('00000000-0000-4000-8000-0000000000b2', 'rls-user-b@example.test', 'authenticated', 'authenticated', now(), now());
+  ('00000000-0000-4000-8000-0000000000a1', 'rls-user-a@example.test', 'authenticated', 'authenticated', '{"name":"User A"}'::jsonb, now(), now()),
+  ('00000000-0000-4000-8000-0000000000b2', 'rls-user-b@example.test', 'authenticated', 'authenticated', '{}'::jsonb, now(), now());
+
+-- The signup trigger must create one profile per new auth user.
+do $$
+declare
+  profile_name text;
+begin
+  if (select count(*) from public.profiles) <> 2 then
+    raise exception 'signup trigger did not create profiles for both users';
+  end if;
+
+  select name into profile_name
+  from public.profiles
+  where id = '00000000-0000-4000-8000-0000000000a1';
+  if profile_name <> 'User A' then
+    raise exception 'signup trigger did not use metadata name, got %', profile_name;
+  end if;
+
+  select name into profile_name
+  from public.profiles
+  where id = '00000000-0000-4000-8000-0000000000b2';
+  if profile_name <> 'rls-user-b' then
+    raise exception 'signup trigger did not fall back to email name, got %', profile_name;
+  end if;
+end $$;
+
+update public.profiles
+set currency = 'USD'
+where id = '00000000-0000-4000-8000-0000000000b2';
 
 -- Seed one row per table for each user as the table owner (bypasses RLS).
-insert into public.profiles (id, name, currency)
-values
-  ('00000000-0000-4000-8000-0000000000a1', 'User A', 'INR'),
-  ('00000000-0000-4000-8000-0000000000b2', 'User B', 'USD');
-
 insert into public.categories (id, user_id, name, type, color)
 values
   ('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-0000000000a1', 'Food', 'expense', '#f97316'),

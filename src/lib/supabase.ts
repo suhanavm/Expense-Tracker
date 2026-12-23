@@ -9,6 +9,15 @@ export const isSupabaseConfigured =
   typeof supabaseAnonKey === 'string' &&
   supabaseAnonKey.length > 0;
 
-export const supabase: SupabaseClient | null = isSupabaseConfigured
+const client: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
+
+export function getSupabaseClient(): SupabaseClient {
+  if (!client) {
+    throw new Error(
+      'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.',
+    );
+  }
+  return client;
+}

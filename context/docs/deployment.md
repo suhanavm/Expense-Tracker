@@ -3,8 +3,11 @@
 ## Environments
 | Environment | Frontend | Backend |
 |---|---|---|
-| Local | Vite dev server | Supabase local (CLI) |
+| Local development | Vite dev server | Supabase hosted project |
 | Production | Vercel or Netlify | Supabase hosted project |
+
+Development connects to a hosted Supabase project; migrations are applied with
+the Supabase CLI.
 
 ## Environment Variables
 Listed in .env.example. Required:
@@ -17,8 +20,9 @@ Edge Function secrets (set in Supabase, not in the frontend):
 
 ## First-Time Setup
 1. Create the hosted Supabase project.
-2. Link the local project to it using the Supabase CLI.
-3. Push the migrations to the hosted database.
+2. Link the local project to it using the Supabase CLI
+   (`npx supabase login`, then `npx supabase link --project-ref <ref>`).
+3. Push the migrations to the hosted database (`npx supabase db push`).
 4. Set Auth redirect URLs for the production domain.
 5. Create the private Storage bucket and its policies.
 6. Deploy Edge Functions and set their secrets.

@@ -74,8 +74,8 @@ context/docs/OVERVIEW.md, context/docs/ARCHITECTURE.md,
 context/docs/DATABASE.md, context/docs/TASK.md (Phase 1)
 
 ### Tasks
-1. Create the Supabase project structure in the repo and set up local
-   development with the Supabase CLI.
+1. Create the Supabase project structure in the repo and set up development
+   with the Supabase CLI against a hosted Supabase project.
 2. Create a React + Vite project with TypeScript, Tailwind CSS, and React
    Router.
 3. Create the folder structure: pages, components, hooks, lib, schemas.

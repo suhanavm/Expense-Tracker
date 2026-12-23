@@ -7,10 +7,13 @@
 - [x] Frontend uses only the anon key
 - [ ] Service role key exists only in Edge Function secrets
 - [x] .env is in .gitignore and never committed
-- [ ] Email confirmation enabled in Auth settings
-- [ ] Allowed redirect URLs limited to the real site and local dev
+- [ ] Email confirmation enabled in hosted Supabase Auth settings (the Register
+  form handles both session and "check your email" results)
+- [ ] Allowed redirect URLs limited to the real site and local dev (set in
+  hosted Supabase Auth settings; local Vite runs on 127.0.0.1:5173)
 - [ ] Storage bucket is private, with access limited to the owner's folder
-- [ ] Password rules set in Auth settings
+- [ ] Password rules set in hosted Supabase Auth settings (client enforces 8+
+  chars)
 
 ## Keys
 | Key | Where it may be used |
